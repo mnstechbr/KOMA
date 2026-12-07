@@ -1,3 +1,5 @@
 models/*.onnx filter=lfs diff=lfs merge=lfs -text
 models/*.safetensors filter=lfs diff=lfs merge=lfs -text
 vendor/** linguist-vendored
+crates/telas/public/pdf/** linguist-vendored
+crates/koma/src/fontes/js/dom.mjs linguist-vendored
