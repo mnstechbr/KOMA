@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS idx_section_images_section ON section_images(section_id, order_index);

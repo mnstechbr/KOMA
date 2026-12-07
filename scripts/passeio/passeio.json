@@ -1,0 +1,74 @@
+[
+{
+"tipo": "espera",
+"s": 5,
+"trecho": "parado"
+},
+{
+"tipo": "rolar",
+"dir": "baixo",
+"vezes": 60,
+"pausa": 0.05,
+"trecho": "lista"
+},
+{
+"tipo": "foto",
+"nome": "lista-fim"
+},
+{
+"tipo": "rolar",
+"dir": "cima",
+"vezes": 60,
+"pausa": 0.05
+},
+{
+"tipo": "clique",
+"x": 525,
+"y": 399,
+"depois": 4,
+"trecho": "abrir"
+},
+{
+"tipo": "foto",
+"nome": "leitor"
+},
+{
+"tipo": "tecla",
+"tecla": "Next",
+"vezes": 12,
+"pausa": 0.8,
+"trecho": "paginas"
+},
+{
+"tipo": "foto",
+"nome": "leitor-fim"
+},
+{
+"tipo": "rolar",
+"dir": "cima",
+"vezes": 80,
+"pausa": 0.04,
+"trecho": "rolar-leitura"
+},
+{
+"tipo": "clique",
+"x": 60,
+"y": 57,
+"depois": 3,
+"trecho": "obra"
+},
+{
+"tipo": "foto",
+"nome": "obra"
+},
+{
+"tipo": "rolar",
+"dir": "baixo",
+"vezes": 30,
+"pausa": 0.05
+},
+{
+"tipo": "foto",
+"nome": "obra-fim"
+}
+]

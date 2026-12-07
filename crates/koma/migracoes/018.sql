@@ -1,0 +1,1 @@
+ALTER TABLE works ADD COLUMN target_language TEXT NOT NULL DEFAULT 'pt-br';

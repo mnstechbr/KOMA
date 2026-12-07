@@ -1,0 +1,3 @@
+
+    ALTER TABLE work_chapters ADD COLUMN phantom INTEGER NOT NULL DEFAULT 0;
+  

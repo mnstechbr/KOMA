@@ -12,7 +12,7 @@ body:
     id: versao
     attributes:
       label: Versão do KOMA / KOMA version
-      placeholder: '0.4.58'
+      placeholder: '2.1.0'
     validations:
       required: true
   - type: input

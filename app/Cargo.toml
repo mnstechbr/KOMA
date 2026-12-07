@@ -1,0 +1,45 @@
+[package]
+name = "koma-app"
+description = "KOMA: a janela"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[[bin]]
+name = "koma"
+path = "src/main.rs"
+
+# O app instalado: pastas da versão anterior do KOMA e recursos ao lado do programa (D-026).
+[features]
+instalado = []
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+notify-rust = "4"
+rusty-leveldb = "3"
+ureq = { version = "3", default-features = false, features = ["json"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+getrandom = "0.3"
+tokio = { version = "1", features = ["net", "rt", "rt-multi-thread", "time"] }
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "client-legacy", "http1"] }
+http-body-util = "0.1"
+bytes = "1"
+koma = { path = "../crates/koma" }
+rusqlite = "0.43.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# Capturas de tela pelo próprio WebKitGTK (modo de comparação com as telas de referência).
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "=2.0.2"
+cairo-rs = { version = "0.18", features = ["png"] }
+gio = "0.18"

@@ -1,0 +1,16 @@
+[project]
+name = "koma-treino"
+version = "0.1.0"
+description = "Gerador de páginas sintéticas para treinar os modelos próprios do KOMA"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2",
+    "pillow>=11",
+    "opencv-python-headless>=4.10",
+    "scipy>=1.14",
+    "fonttools>=4.55",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,1 @@
+ALTER TABLE work_pages ADD COLUMN render_stale INTEGER NOT NULL DEFAULT 0;

@@ -1,0 +1,27 @@
+[package]
+name = "koma-telas"
+description = "KOMA: telas escritas em Rust (Leptos, compiladas para wasm)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+leptos = { version = "=0.8.23", features = ["csr"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+web-sys = { version = "0.3", features = [
+  "Window", "Document", "Element", "HtmlElement", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement",
+  "Location", "Storage", "CustomEvent", "CustomEventInit", "EventTarget", "Request", "RequestInit", "Response",
+  "Headers", "IntersectionObserver", "IntersectionObserverEntry", "IntersectionObserverInit", "TouchEvent",
+  "Touch", "TouchList", "KeyboardEvent", "MouseEvent", "DomRect", "Node", "RequestCache", "Event", "NodeList",
+  "PointerEvent", "HtmlCanvasElement", "CanvasRenderingContext2d", "ImageData", "Blob", "FormData",
+  "AddEventListenerOptions", "ScrollToOptions", "ScrollBehavior", "ScrollIntoViewOptions",
+  "ScrollLogicalPosition", "File", "FileList", "DataTransfer", "DragEvent", "Url", "CssStyleDeclaration",
+  "History", "MediaQueryList", "VisibilityState", "DomTokenList", "HtmlDetailsElement", "HtmlTextAreaElement",
+] }

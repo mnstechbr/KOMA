@@ -1,0 +1,55 @@
+{
+ "id": 1917,
+ "title": "傲娇妖王爱上我",
+ "comics_count": 122,
+ "comics": [
+  {
+   "id": 84895,
+   "title": "第1话 他是谁",
+   "is_free": true,
+   "locked": false
+  },
+  {
+   "id": 84934,
+   "title": "第2话 失踪的舞蹈系美女",
+   "is_free": true,
+   "locked": false
+  },
+  {
+   "id": 85048,
+   "title": "第3话 你的夫君叫君无邪",
+   "is_free": true,
+   "locked": false
+  },
+  {
+   "id": 105193,
+   "title": "第47话 合力除妖（上）",
+   "is_free": false,
+   "locked": true
+  },
+  {
+   "id": 105606,
+   "title": "第47话 合力除妖（下）",
+   "is_free": false,
+   "locked": true
+  },
+  {
+   "id": 111469,
+   "title": "第54话 君无邪，我爱你",
+   "is_free": false,
+   "locked": true
+  },
+  {
+   "id": 168098,
+   "title": "第120话 十里红妆",
+   "is_free": false,
+   "locked": true
+  },
+  {
+   "id": 168703,
+   "title": "第121话 妖王大婚",
+   "is_free": false,
+   "locked": true
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+# A página única das telas: index.html, koma-telas.js e koma-telas_bg.wasm (nomes fixos), mais os
+# estilos, as letras e o leitor de PDF. O app serve esta pasta (dist) direto.
+[build]
+target = "index.html"
+dist = "dist"
+release = true
+filehash = false
+public_url = "/"

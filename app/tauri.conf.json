@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "KOMA",
+  "identifier": "br.koma.rust",
+  "version": "0.1.0",
+  "build": { "frontendDist": "inicial" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+}

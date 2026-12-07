@@ -1,0 +1,953 @@
+{
+ "grava": "for a in \"$@\"; do printf '%s\\0' \"$a\"; done > \"$R/argv\"\ncat > \"$R/stdin\"\npwd > \"$R/cwd\"\nprintf 'ELECTRON_RUN_AS_NODE=%s\\nMAX_THINKING_TOKENS=%s\\n' \"${ELECTRON_RUN_AS_NODE-<unset>}\" \"${MAX_THINKING_TOKENS-<unset>}\" > \"$R/env\"\n",
+ "casos": [
+  {
+   "provedor": "claude-code",
+   "nome": "texto",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":false,\"result\":\"ok\",\"modelUsage\":{\"m\":{}}}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "ok",
+    "modelUsage": {
+     "m": {}
+    }
+   },
+   "erro": null
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "corpo-vazio",
+   "modelo": "opus",
+   "corpo": {},
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":false,\"result\":\"\",\"modelUsage\":{\"m\":{}}}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "opus",
+    "--system-prompt",
+    ""
+   ],
+   "stdin": "",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "",
+    "modelUsage": {
+     "m": {}
+    }
+   },
+   "erro": null
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "imagens",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ],
+    "images": [
+     "iVBORw0KGgoAAQL6+w==",
+     "c2VndW5kYSBpbWFnZW0g4pyT"
+    ]
+   },
+   "script": "printf '%s\\n' '{\"type\":\"system\"}' '' '{\"type\":\"result\",\"is_error\":false,\"result\":\"r1\"}' '{\"type\":\"result\",\"result\":\"r2\"}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"iVBORw0KGgoAAQL6+w==\"}},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"c2VndW5kYSBpbWFnZW0g4pyT\"}},{\"type\":\"text\",\"text\":\"{\\\"lines\\\":[{\\\"id\\\":1,\\\"text\\\":\\\"a\\\"}]}\\nb\"}]}}\n",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "r1"
+   },
+   "erro": null
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "saida-com-erro-mas-valida",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":false,\"result\":\"ok\",\"modelUsage\":{\"m\":{}}}'; exit 3",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "ok",
+    "modelUsage": {
+     "m": {}
+    }
+   },
+   "erro": null
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "login",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":true,\"result\":\"Not logged in · Please run /login\"}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "not_configured",
+    "message": "Faça login no Claude Code (comando claude) com sua assinatura para usar este provedor.",
+    "status": 401
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "limite",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":true,\"result\":\"Claude AI usage LIMIT reached\"}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "quota_exceeded",
+    "message": "O limite de uso da assinatura Claude foi atingido. A fila tenta de novo depois.",
+    "status": 429
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "status-429",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":true,\"result\":\"boom\",\"api_error_status\":429}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "quota_exceeded",
+    "message": "O limite de uso da assinatura Claude foi atingido. A fila tenta de novo depois.",
+    "status": 429
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "outro-erro",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "printf '%s' '{\"type\":\"result\",\"is_error\":true,\"result\":\"boom\",\"api_error_status\":500}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "provider_unavailable",
+    "message": "O Claude Code não concluiu a tradução.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "nao-e-json",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "echo 'isto não é json'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "invalid_response",
+    "message": "O Claude Code retornou uma resposta inválida.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "json-null",
+   "modelo": "sonnet",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "echo null",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--output-format",
+    "json",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    "SIS \"um\"\nlinha 2 é"
+   ],
+   "stdin": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "invalid_response",
+    "message": "O Claude Code retornou uma resposta inválida.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "imagens-sem-resultado",
+   "modelo": "sonnet",
+   "corpo": {
+    "images": [
+     "iVBORw0KGgoAAQL6+w=="
+    ]
+   },
+   "script": "echo '{\"type\":\"system\"}'",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    ""
+   ],
+   "stdin": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"iVBORw0KGgoAAQL6+w==\"}},{\"type\":\"text\",\"text\":\"\"}]}}\n",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "invalid_response",
+    "message": "O Claude Code retornou uma resposta inválida.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "claude-code",
+   "nome": "imagens-linha-null",
+   "modelo": "sonnet",
+   "corpo": {
+    "images": [
+     "iVBORw0KGgoAAQL6+w=="
+    ]
+   },
+   "script": "echo null",
+   "argv": [
+    "-p",
+    "--setting-sources",
+    "",
+    "--strict-mcp-config",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--model",
+    "sonnet",
+    "--system-prompt",
+    ""
+   ],
+   "stdin": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"iVBORw0KGgoAAQL6+w==\"}},{\"type\":\"text\",\"text\":\"\"}]}}\n",
+   "cwd": "<TEMP>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=0\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "invalid_response",
+    "message": "O Claude Code retornou uma resposta inválida.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "imagens-e-modelo-no-log",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ],
+    "images": [
+     "iVBORw0KGgoAAQL6+w==",
+     "c2VndW5kYSBpbWFnZW0g4pyT"
+    ]
+   },
+   "script": "cat fala-0.png fala-1.png | base64 -w0 > \"$R/fotos\"; echo 'x'; echo 'model: gpt-5.2-codex' >&2; while [ \"$1\" != \"-o\" ]; do shift; done; printf '%s' '  {\"ok\":1}\n ' > \"$2\"",
+   "argv": [
+    "exec",
+    "-i",
+    "<PASTA>/fala-0.png",
+    "-i",
+    "<PASTA>/fala-1.png",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": "iVBORw0KGgoAAQL6+3NlZ3VuZGEgaW1hZ2VtIOKckw==",
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "{\"ok\":1}",
+    "modelUsage": {
+     "gpt-5.2-codex": {}
+    }
+   },
+   "erro": null
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "modelo-do-perfil",
+   "modelo": "gpt-5",
+   "corpo": {},
+   "script": "while [ \"$1\" != \"-o\" ]; do shift; done; printf '%s' 'oi' > \"$2\"",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "\n\n",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": {
+    "type": "result",
+    "is_error": false,
+    "result": "oi",
+    "modelUsage": {
+     "gpt-5": {}
+    }
+   },
+   "erro": null
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "login",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "echo 'Please LOG IN first' >&2; exit 1",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "not_configured",
+    "message": "Faça login no Codex/ChatGPT com sua conta para usar este provedor.",
+    "status": 401
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "401",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "echo 'HTTP 401'; exit 1",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "not_configured",
+    "message": "Faça login no Codex/ChatGPT com sua conta para usar este provedor.",
+    "status": 401
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "limite",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "echo 'You hit your Usage Limit' >&2; exit 1",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "quota_exceeded",
+    "message": "O limite de uso da assinatura ChatGPT foi atingido. A fila tenta de novo depois.",
+    "status": 429
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "falhou",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "exit 1",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "provider_unavailable",
+    "message": "O Codex não concluiu a tradução.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "sem-resposta",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "exit 0",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "provider_unavailable",
+    "message": "O Codex não concluiu a tradução.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "resposta-em-branco",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "while [ \"$1\" != \"-o\" ]; do shift; done; printf '%s' ' \n ' > \"$2\"",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "provider_unavailable",
+    "message": "O Codex não concluiu a tradução.",
+    "status": 502
+   }
+  },
+  {
+   "provedor": "chatgpt-codex",
+   "nome": "resposta-e-saida-com-erro",
+   "modelo": "gpt-5",
+   "corpo": {
+    "system": "SIS \"um\"\nlinha 2 é",
+    "messages": [
+     {
+      "role": "user",
+      "content": "{\"lines\":[{\"id\":1,\"text\":\"a\"}]}"
+     },
+     {
+      "content": "b"
+     }
+    ]
+   },
+   "script": "while [ \"$1\" != \"-o\" ]; do shift; done; printf '%s' 'oi' > \"$2\"; exit 2",
+   "argv": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "read-only",
+    "--color",
+    "never",
+    "-C",
+    "<PASTA>",
+    "-m",
+    "gpt-5",
+    "-c",
+    "model_reasoning_effort=\"low\"",
+    "-o",
+    "<PASTA>/resposta.txt",
+    "-"
+   ],
+   "stdin": "SIS \"um\"\nlinha 2 é\n\n{\"lines\":[{\"id\":1,\"text\":\"a\"}]}\nb",
+   "cwd": "<PASTA>",
+   "env": "ELECTRON_RUN_AS_NODE=\nMAX_THINKING_TOKENS=<unset>\n",
+   "fotos": null,
+   "resultado": null,
+   "erro": {
+    "code": "provider_unavailable",
+    "message": "O Codex não concluiu a tradução.",
+    "status": 502
+   }
+  }
+ ]
+}

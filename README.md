@@ -1,107 +1,76 @@
 # KOMA
 
-**English** · [Português](README.pt-BR.md)
+**Escolha a obra. O KOMA faz o resto.** O KOMA é uma biblioteca pessoal de mangás, manhwas e manhuas para o computador. Você adiciona uma obra e ele encontra os capítulos, baixa as páginas, lê o texto dos balões, traduz e entrega as páginas prontas para ler no seu idioma.
 
-**Pick a series. KOMA does the rest.** KOMA is a personal desktop library for manga, manhwa and manhua. Add a series and it finds the chapters, downloads the pages, reads the text in the speech balloons, translates it and gives you pages ready to read in your language.
+Funciona no Linux (x86_64) e no Windows. É software livre, sem conta, sem servidor e sem telemetria. Foi escrito em Rust: um programa só, com a leitura dos balões e o desenho da tradução feitos no seu computador.
 
-Runs on Linux (x86_64) and Windows 11. Personal project, free software, no account and no server.
+## O que ele faz
 
-## What it does
+- **Biblioteca:** busca pelo título, com capa, sinopse e nomes alternativos, e filtros de gênero, público e situação. Acompanha favoritos, "continuar lendo", capítulos novos e o progresso de cada capítulo. Ao adicionar uma obra, você escolhe quais capítulos baixar e diz em qual parou de ler.
+- **Fontes:** MangaDex, o WEBTOON oficial (episódios gratuitos) e a publicação original quando ela tem páginas públicas (Naver Webtoon). O Shonen Jump+ entra só como índice de capítulos, porque as páginas dele são protegidas. **O KOMA não traz nenhuma fonte não oficial.** Você pode adicionar seus próprios sites em **Preferências → Fontes**, por sua conta.
+- **Conteúdo adulto:** desligado de início. Só aparece depois que você liga em **Preferências** e confirma a idade.
+- **Leitura dos balões no computador:** os modelos de página e de borracha do próprio KOMA acham os balões e apagam o texto original; o PP-OCRv5 lê o texto (alfabeto latino, chinês e coreano). Tudo roda no processador ou na placa de vídeo.
+- **Páginas traduzidas:** a tradução é desenhada dentro do balão. A página original fica a um clique.
+- **Desempenho:** em **Preferências → Desempenho**, o KOMA escolhe um perfil para o seu computador (Leve, Equilibrado ou Máximo) e só usa a placa de vídeo quando ela é mais rápida. Dá para limitar o uso e deixar o KOMA desacelerar quando o computador esquentar.
+- **Leitor:** rolagem contínua, rolagem automática, "Refazer este capítulo", **editor de balões** (corrija um texto e só aquela página é desenhada de novo; a correção entra no glossário da obra) e **Reportar erro**.
+- **Segundo plano:** fechar a janela deixa o KOMA no ícone da bandeja. Ele pode iniciar com o computador, procura capítulos novos todo dia no horário que você escolher e avisa quando sai um.
+- **Ler no celular (opcional):** pelo Wi-Fi de casa, com QR code e código de acesso. Nada fica exposto na internet.
+- **AniList (opcional):** ao marcar um capítulo como lido, o seu progresso no AniList sobe.
+- **Idiomas:** telas em português, inglês ou espanhol. Cada obra pode ser traduzida para português do Brasil, inglês, espanhol, francês, alemão ou italiano.
+- **Dispositivo externo e nuvem (opcionais):** guarde os capítulos antigos num HD, pendrive ou pasta de rede, ou no Google Drive, OneDrive ou outro serviço do rclone. Cada capítulo vira um arquivo `.cbz`, que abre em qualquer leitor de quadrinhos.
 
-- **Library:** search by title, with cover, synopsis and alternative names. It tracks favorites, "continue reading", new chapters and progress per chapter. When you add a series you can pick which chapters to download and tell KOMA where you stopped reading: it prepares from there to the latest chapter first, then goes back to the start, and marks the earlier chapters as read.
-- **Sources:** MangaDex, the official WEBTOON (free episodes) and the original publisher when it has public pages (Naver Webtoon). Shonen Jump+ is used only as a chapter index, since its pages are protected. **KOMA ships with no unofficial source.** You can add your own sites in **Settings → Sources** (sites built with the Madara WordPress theme, by pasting the link to a title), at your own responsibility.
-- **Fast collection:** pages are downloaded several at a time, and the daily check for new chapters stops at the first chapter it already knows.
-- **Local OCR:** balloon detection, free-text detection and PP-OCRv5 recognition for Latin script and Korean, on your computer (CPU or, in the Maximum profile, the graphics card).
-- **Translated pages:** the original text is erased (with the comic-text-detector and LaMa models) and the translation is drawn inside the balloon. The original page is one click away.
-- **Performance:** in **Settings → Performance**, KOMA picks a profile for your computer (Light, Balanced or Maximum). It only uses the graphics card when the card is faster than the processor and gives the same result. You can cap usage at 100%, 75% or 50% and let KOMA slow down when the computer gets hot. On Linux with an NVIDIA card, an optional CUDA add-on (a separate download, not in the installer) speeds up drawing in the Maximum profile.
-- **Reader:** continuous scrolling, auto-scroll with 15 speeds (space bar pauses), middle-click scrolling, "Redo this chapter", a **balloon editor** (click a balloon, fix the text, only that page is redrawn, and the fix goes into the series glossary) and **Report error** (see below).
-- **Background:** closing the window keeps KOMA in the system tray. It can start with the computer, checks for new chapters every day at the time you choose, and shows a notification that opens the new chapter in the reader.
-- **Read on your phone (optional):** over your home Wi-Fi, with a QR code and an access code. The phone only reads and marks chapters as read; nothing is exposed to the internet.
-- **AniList (optional):** when you mark a chapter as read, your AniList progress goes up, through AniList's official authorization.
-- **Languages:** interface in Portuguese, English or Spanish. Each series can be translated into Brazilian Portuguese, English, Spanish, French, German or Italian.
-- **External device (optional):** keep older chapters on an HDD, SSD, USB drive, memory card or network folder. In **Settings → Storage → External device**, pick the device from the list. Each chapter becomes a `.cbz` file on it (opens in any comic reader), checked byte by byte before it leaves the computer. Only the newest chapters of each series and the next ones after where you stopped stay on the computer (3 + 3 by default, adjustable). With the device connected, an old chapter opens in seconds; without it, KOMA asks you to connect it. The device is recognized by a `koma-disco.json` file, even if its path or drive letter changes.
-- **Cloud storage (optional):** Google Drive, OneDrive or any rclone service. Each chapter becomes a `.cbz` file. Chapters can live only in the cloud, with a size-limited local cache.
+## Quem traduz
 
-## Who translates
+Configure em **Preferências → Tradução**:
 
-Set it up in **Settings → Translation**:
-
-| Option | How it works |
+| Opção | Como funciona |
 |---|---|
-| **Google Translate (free)** | No account or key. Line by line, without the chapter's context. |
-| **DeepL API Free** | Free within the monthly allowance of a DeepL API Free account. The key (ending in `:fx`) is stored encrypted in KOMA, and the settings show how much of the allowance is used. Line by line, without the chapter's context. |
-| **Claude or ChatGPT subscription** | Uses this computer's [Claude Code](https://claude.com/claude-code) or Codex (bundled with the ChatGPT app) login. No API key; it uses your plan's limits. Translates the whole chapter with context and can re-read blurry lines from the image. |
-| **KPassword** | DeepSeek, Xiaomi MiMo, OpenAI, Anthropic and Z.ai, with keys kept in the KPassword vault and reached through its Secrets Bridge (Linux). KOMA never sees the key. |
-| **OpenRouter** | Key stored encrypted in KOMA; any model in the OpenRouter catalog. |
+| **Google Tradutor (grátis)** | Sem conta nem chave. Fala por fala, sem o contexto do capítulo. |
+| **DeepL API Free** | Grátis dentro da franquia mensal de uma conta DeepL API Free. A chave fica criptografada no KOMA. |
+| **Assinatura Claude ou ChatGPT** | Usa o login do Claude Code ou do Codex deste computador, sem chave de API; consome o limite do seu plano. Traduz o capítulo inteiro com contexto. |
+| **KPassword** | Vários provedores, com as chaves no cofre do KPassword (Linux). O KOMA nunca vê a chave. |
+| **OpenRouter** | Chave guardada criptografada no KOMA; qualquer modelo do catálogo do OpenRouter. |
 
-With an AI model, a second model can review the translation. The free translators work on their own, without a reviewer. Text is only sent to a provider after you authorize it. **Settings → Performance** shows how long each step took in recent chapters.
+O texto só sai do computador depois que você autoriza o provedor.
 
-## Install
+## Instalar
 
-### Windows 11
+Baixe o instalador na página de [Releases](https://github.com/mnstechbr/KOMA/releases):
 
-Download `KOMA-Setup-<version>.exe` from the [Releases](https://github.com/mnstechbr/KOMA/releases) page and run it. It installs for your user, with no admin rights, and keeps data in `%LOCALAPPDATA%\KOMA`. The installer is built and tested on Windows 11 by GitHub Actions (install, open, uninstall keeping the library). If the firewall asks when you turn on "Read on your phone", allow KOMA on private networks.
+- **Linux (Fedora e derivados):** o pacote `koma-<versão>.x86_64.rpm`.
+- **Windows (em teste):** o `KOMA-Setup-<versão>.exe`. Ele instala para o seu usuário, sem pedir administrador, e precisa do WebView2, que já vem no Windows 11. A versão do Windows ainda não foi testada num computador com Windows; se algo falhar, abra um aviso em [Issues](https://github.com/mnstechbr/KOMA/issues).
 
-### Linux (from source)
+## Montar a partir do código
 
-Requirements: Linux x86_64, Node 24, npm, Git with [Git LFS](https://git-lfs.com/) and tar. rclone is optional (cloud storage). Building the RPM also needs `rpm-build`.
+Requisitos: Rust (edição 2024), o alvo `wasm32-unknown-unknown`, [trunk](https://trunkrs.dev/), Git com [Git LFS](https://git-lfs.com/) (os modelos ficam em `models/`) e, no Linux, as bibliotecas do WebKitGTK 4.1, GTK 3, libsoup 3 e libayatana-appindicator. Gerar o RPM pede o `rpm-build`; gerar o instalador do Windows pede o alvo `x86_64-pc-windows-gnu` com o MinGW e o NSIS em `artifacts/runtimes/win32-x64/`.
 
 ```bash
 git lfs install
 git clone https://github.com/mnstechbr/KOMA.git koma && cd koma
-npm ci
-npm ci --prefix desktop
-node desktop/node_modules/electron/install.js
-npm run desktop:resources
-NEXT_TELEMETRY_DISABLED=1 SKIP_DB_BOOTSTRAP=1 npm run build
-npm run desktop:prepare
-npm run desktop:install
+rustup target add wasm32-unknown-unknown
+python3 scripts/empacotar.py --sem-rpm
 ```
 
-Then open **KOMA** from your applications menu. To check everything before installing, run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:desktop` and `npm run test:production`. `npm run desktop:rpm` builds an RPM package in `artifacts/rpm/`; `npm run desktop:windows` builds the Windows installer in `artifacts/`.
+A pasta pronta sai em `~/.cache/koma-rust/pacote/koma-<versão>`; rode o `instalar.sh` que está nela para instalar só para o seu usuário. Sem `--sem-rpm` o script também gera o RPM, e com `--windows` gera o instalador do Windows. A compilação é pesada (vários minutos e alguns GB de memória).
 
-## Where data lives
+## Onde ficam os dados
 
-| What | Linux | Windows |
+| O quê | Linux | Windows |
 |---|---|---|
-| Library, SQLite database and pages | `~/.local/share/koma/library` | `%LOCALAPPDATA%\KOMA\library` |
-| Installed app | `~/.local/share/koma/app/current` | `%LOCALAPPDATA%\Programs\KOMA` |
-| Diagnostics | `~/.local/state/koma/logs/backend.log` | `%LOCALAPPDATA%\KOMA\logs` |
-| Chapters on an external device (optional) | `KOMA` folder on the device | `KOMA` folder on the device |
+| Biblioteca, banco SQLite e páginas | `~/.local/share/koma/library` | `%LOCALAPPDATA%\KOMA\library` |
+| Aplicativo instalado | `~/.local/share/koma/app/current` | `%LOCALAPPDATA%\Programs\KOMA` |
 
-On Linux, `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_STATE_HOME` are respected. To back up, close KOMA (Quit in the tray menu) and copy the whole `library` folder.
+Para fazer backup, feche o KOMA (Sair, no menu do ícone da bandeja) e copie a pasta `library` inteira.
 
-## Privacy
+## Privacidade
 
-KOMA has no account, server or telemetry. The library, OCR and reading progress stay on your computer. Only these leave it:
-- requests to the series' sources;
-- balloon text sent to the translation providers you authorize;
-- chapters uploaded to the cloud you connect (optional);
-- your reading progress sent to AniList, if you connect it (optional);
-- pages shown to your phone on your home network, if you turn on "Read on your phone" (optional);
-- an error report you choose to send to GitHub, which opens in your browser for you to review (optional).
+O KOMA não tem conta, servidor nem telemetria. A biblioteca, a leitura dos balões e o progresso ficam no seu computador. Só sai dele:
 
-## Reporting problems
+- os pedidos às fontes das obras;
+- o texto dos balões enviado ao provedor de tradução que você autorizar;
+- os capítulos enviados para a nuvem que você conectar (opcional);
+- o seu progresso enviado ao AniList, se você conectar (opcional).
 
-In the reader, the flag button reports a translation error on a page. The page becomes a permanent check in the quality gate. **Report and send to GitHub** opens a pre-filled [issue](https://github.com/mnstechbr/KOMA/issues/new/choose) in your browser with text only (no image, no title name, no links); you review it and submit it with your own account. App bugs go through the **App bug** form.
+## Licença
 
-## Legal notice
-
-KOMA does not host or distribute any series and includes no unofficial source. It reads public pages over your own connection, for personal use, the way a browser would. Sites you add yourself are your responsibility. Respect copyright and each site's terms of use. Whenever you can, support the creators by reading and buying on official platforms.
-
-## Credits
-
-- Based on the open-source project [translate-manga-br](https://github.com/marco0antonio0/translate-manga-br) (MIT license). Original authorship is preserved in [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
-- OCR: [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0); the Korean model was converted to ONNX by monkt/paddleocr-onnx.
-- Balloon detector (`models/yolo.onnx`): inherited from translate-manga-br. Its metadata says it was trained with Ultralytics under the AGPL-3.0 license, the same license as KOMA.
-- Text erasing: [comic-text-detector](https://github.com/dmMaze/comic-text-detector) (GPL-3.0 upstream; ONNX conversion by mayocream) and [LaMa](https://github.com/advimman/lama) (Apache-2.0; ONNX conversion by Carve), downloaded with a pinned SHA-256 by `scripts/fetch-desktop-resources.mjs`.
-- Interface fonts: Dela Gothic One and IBM Plex Sans (SIL Open Font License 1.1).
-- Library planning was inspired by [Suwayomi-Server](https://github.com/Suwayomi/Suwayomi-Server); none of its code is included.
-
-Release history (in Portuguese) lives in [docs/koma/NOTAS-DE-VERSAO.md](docs/koma/NOTAS-DE-VERSAO.md).
-
-## Author
-
-Created by **Jean Vitor**, full-stack developer · [LinkedIn](https://www.linkedin.com/in/jean-vitor-16a19642a/) · [GitHub](https://github.com/mnstechbr)
-
-Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). The code inherited from translate-manga-br keeps its MIT notice, reproduced in the same file.
+KOMA © Jean Vitor. Software livre sob a [GNU General Public License v3.0 ou posterior](LICENSE). As bibliotecas, modelos e fontes de terceiros usados pelo KOMA, com as licenças de cada um, estão em [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).

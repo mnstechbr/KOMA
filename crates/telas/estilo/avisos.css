@@ -1,0 +1,103 @@
+/* Avisos curtos no rodapé (aviso.rs): faixa clara centrada embaixo, cor pelo tipo, o mais novo
+   na frente e até dois mais velhos aparecendo atrás dele, como uma pilha de cartões. */
+.koma-avisos {
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 24px;
+  left: 50%;
+  width: 356px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+.koma-avisos ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.koma-aviso {
+  --aviso-fundo: hsl(143 85% 96%);
+  --aviso-borda: hsl(145 92% 91%);
+  --aviso-texto: hsl(140 100% 27%);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--aviso-borda);
+  border-radius: 8px;
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: auto;
+  transform-origin: bottom center;
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease;
+  animation: aviso-entra 0.4s ease;
+}
+.koma-aviso[data-tipo='error'] {
+  --aviso-fundo: hsl(359 100% 97%);
+  --aviso-borda: hsl(359 100% 94%);
+  --aviso-texto: hsl(360 100% 45%);
+}
+.koma-aviso[data-tipo='warning'] {
+  --aviso-fundo: hsl(49 100% 97%);
+  --aviso-borda: hsl(49 91% 91%);
+  --aviso-texto: hsl(31 92% 45%);
+}
+.koma-aviso[data-tipo='info'] {
+  --aviso-fundo: hsl(208 100% 97%);
+  --aviso-borda: hsl(221 91% 91%);
+  --aviso-texto: hsl(210 92% 45%);
+}
+/* shortcut: a pilha não se abre ao passar o mouse; abrir se alguém precisar ler os mais velhos. */
+.koma-aviso:nth-last-child(2) {
+  transform: translateY(-14px) scale(0.95);
+}
+.koma-aviso:nth-last-child(3) {
+  transform: translateY(-28px) scale(0.9);
+}
+.koma-aviso:not(:last-child) > * {
+  opacity: 0;
+}
+.koma-aviso-icone {
+  display: flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px 0 -3px;
+  align-items: center;
+}
+.koma-aviso-icone svg {
+  width: 16px;
+  height: 16px;
+}
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (max-width: 600px) {
+  .koma-avisos {
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koma-aviso {
+    animation: none;
+    transition: none;
+  }
+}
