@@ -490,6 +490,8 @@ pub fn clear_empty_renders(banco: &Connection) -> Res<()> {
 /// `nextPagesToRender`: páginas traduzidas cuja imagem final ainda não existe, só depois que o
 /// capítulo termina de ser preparado. D-023: obra pausada fica fora já na consulta; filtrar
 /// depois do `LIMIT` deixava as páginas dela na frente e travava o desenho das outras obras.
+/// O `p.id IN (...)` repete a condição da imagem final pelos índices parciais, para não ler
+/// todas as páginas (com o OCR de cada uma) a cada volta.
 pub fn next_pages_to_render(banco: &Connection, excluidas: &[i64], limite: i64) -> Res<Vec<i64>> {
     let filtro = if excluidas.is_empty() {
         String::new()
@@ -499,6 +501,7 @@ pub fn next_pages_to_render(banco: &Connection, excluidas: &[i64], limite: i64) 
     let sql = format!(
         "SELECT i.id FROM work_pages p JOIN work_chapters c ON c.id=p.chapter_id JOIN works w ON w.id=c.work_id JOIN section_images i ON i.id=p.image_id
     WHERE p.state IN ('ready','review') AND p.upgrade_pending=0 AND p.ocr_json LIKE '%\"lines\"%' AND NOT {MESMA_LINGUA_SQL} AND (i.translated_path IS NULL OR p.render_stale=1)
+    AND p.id IN (SELECT pp.id FROM section_images ii JOIN work_pages pp ON pp.image_id=ii.id WHERE ii.translated_path IS NULL UNION ALL SELECT id FROM work_pages WHERE render_stale=1)
     AND c.state NOT IN ('downloading','ocr','translating') AND w.paused=0
     AND EXISTS(SELECT 1 FROM section_image_ocr_items o WHERE o.section_image_id=i.id AND TRIM(o.translated_text)<>'')
     {filtro}

@@ -558,7 +558,7 @@ mod tests {
             ]
         );
         // Números inteiros saem sem ".0", como no JavaScript.
-        assert_eq!(v["heatLimits"].to_string(), r#"{"cpu":95,"gpu":83}"#);
+        assert_eq!(v["heatLimits"].to_string(), r#"{"cpu":95,"gpu":93}"#);
         assert_eq!(v["machine"].to_string(), r#"{"cores":16,"memoryGb":15.3}"#);
         assert_eq!(v["usage"].to_string(), "100");
     }

@@ -38,20 +38,24 @@ O texto só sai do computador depois que você autoriza o provedor.
 Baixe o instalador na página de [Releases](https://github.com/mnstechbr/KOMA/releases):
 
 - **Linux (Fedora e derivados):** o pacote `koma-<versão>.x86_64.rpm`.
-- **Windows (em teste):** o `KOMA-Setup-<versão>.exe`. Ele instala para o seu usuário, sem pedir administrador, e precisa do WebView2, que já vem no Windows 11. A versão do Windows ainda não foi testada num computador com Windows; se algo falhar, abra um aviso em [Issues](https://github.com/mnstechbr/KOMA/issues).
+- **Windows:** o `KOMA-Setup-<versão>.exe`. Ele instala para o seu usuário, sem pedir administrador, e precisa do WebView2, que já vem no Windows 11. Se algo falhar, abra um aviso em [Issues](https://github.com/mnstechbr/KOMA/issues).
 
 ## Montar a partir do código
 
-Requisitos: Rust (edição 2024), o alvo `wasm32-unknown-unknown`, [trunk](https://trunkrs.dev/), Git com [Git LFS](https://git-lfs.com/) (os modelos ficam em `models/`) e, no Linux, as bibliotecas do WebKitGTK 4.1, GTK 3, libsoup 3 e libayatana-appindicator. Gerar o RPM pede o `rpm-build`; gerar o instalador do Windows pede o alvo `x86_64-pc-windows-gnu` com o MinGW e o NSIS em `artifacts/runtimes/win32-x64/`.
+Requisitos: Rust (edição 2024), o alvo `wasm32-unknown-unknown`, [trunk](https://trunkrs.dev/) e Git com [Git LFS](https://git-lfs.com/) (os modelos ficam em `models/`).
 
-```bash
+- **Windows:** o Visual Studio Build Tools com "Desenvolvimento para desktop com C++" (o compilador MSVC e o Windows SDK) e o [NSIS](https://nsis.sourceforge.io/) descompactado em `artifacts/runtimes/win32-x64/` (ou instalado, ou apontado por `KOMA_NSIS`).
+- **Linux:** as bibliotecas do WebKitGTK 4.1, GTK 3, libsoup 3 e libayatana-appindicator; gerar o RPM pede o `rpm-build`.
+
+```powershell
 git lfs install
-git clone https://github.com/mnstechbr/KOMA.git koma && cd koma
+git clone https://github.com/mnstechbr/KOMA.git koma; cd koma
 rustup target add wasm32-unknown-unknown
-python3 scripts/empacotar.py --sem-rpm
+cargo install trunk --locked
+cargo run -p koma-empacotar
 ```
 
-A pasta pronta sai em `~/.cache/koma-rust/pacote/koma-<versão>`; rode o `instalar.sh` que está nela para instalar só para o seu usuário. Sem `--sem-rpm` o script também gera o RPM, e com `--windows` gera o instalador do Windows. A compilação é pesada (vários minutos e alguns GB de memória).
+No Windows sai o instalador em `target\pacote\KOMA-Setup-<versão>.exe`. No Linux sai a pasta `~/.cache/koma-rust/pacote/koma-<versão>` (rode o `instalar.sh` dela para instalar só para o seu usuário) e o RPM; `--sem-rpm` gera só a pasta. `--sem-compilar` reaproveita as telas e o programa já compilados. A compilação é pesada (vários minutos e alguns GB de memória).
 
 ## Onde ficam os dados
 

@@ -1,5 +1,5 @@
 ; Instalador do KOMA para Windows (por usuário, sem administrador), adaptado da versão anterior do KOMA.
-; Gerado por scripts/empacotar.py --windows com -DVERSION, -DBUNDLE e -DOUTFILE.
+; Gerado por `cargo run -p koma-empacotar` (crates/empacotar) com -DVERSION, -DBUNDLE, -DOUTFILE e -DREMOVER.
 ; Instala por cima da versão anterior do KOMA: mesma pasta e mesma entrada de desinstalação. A biblioteca fica em
 ; %LOCALAPPDATA%\KOMA e as configurações em %APPDATA%\KOMA; nada disso é apagado aqui.
 Unicode true
@@ -110,6 +110,8 @@ Section "KOMA"
   RMDir /r "$INSTDIR\runtime"
   RMDir /r "$INSTDIR\telas"
   RMDir /r "$INSTDIR\models"
+  ; O KOMA feito no Linux (alvo gnu) levava o carregador do WebView2 ao lado; o feito no Windows não.
+  Delete "$INSTDIR\WebView2Loader.dll"
   SetOutPath "$INSTDIR"
   File /r "${BUNDLE}\*"
   WriteUninstaller "$INSTDIR\Desinstalar KOMA.exe"

@@ -43,10 +43,47 @@ pub fn binario_claude() -> PathBuf {
     primeiro(lista, "claude")
 }
 
+/// O `codex.exe` que vem dentro do app do Codex/ChatGPT da Microsoft Store (pacote `OpenAI.Codex`).
+/// A pasta `WindowsApps` não pode ser listada sem administrador; a pasta de cada pacote instalado
+/// para o usuário está no registro. Havendo mais de uma versão, fica a maior.
+#[cfg(windows)]
+fn codex_do_app() -> Option<PathBuf> {
+    use winreg::{RegKey, enums::HKEY_CURRENT_USER};
+    let pacotes = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages")
+        .ok()?;
+    let mut achados: Vec<(Vec<u64>, PathBuf)> = pacotes
+        .enum_keys()
+        .flatten()
+        .filter_map(|nome| {
+            let resto = nome.strip_prefix("OpenAI.Codex_")?;
+            let versao = resto
+                .split('_')
+                .next()?
+                .split('.')
+                .map(|n| n.parse().unwrap_or(0))
+                .collect();
+            let raiz: String = pacotes
+                .open_subkey(&nome)
+                .ok()?
+                .get_value("PackageRootFolder")
+                .ok()?;
+            let exe = PathBuf::from(raiz).join(r"app\resources\codex.exe");
+            exe.is_file().then_some((versao, exe))
+        })
+        .collect();
+    achados.sort();
+    achados.pop().map(|(_, exe)| exe)
+}
+
 pub fn binario_codex() -> PathBuf {
     let local = casa().join(".local").join("bin");
     let lista = if cfg!(windows) {
-        vec![variavel("KOMA_CODEX_BIN"), Some(local.join("codex.exe"))]
+        #[cfg(windows)]
+        let app = codex_do_app();
+        #[cfg(not(windows))]
+        let app = None;
+        vec![variavel("KOMA_CODEX_BIN"), Some(local.join("codex.exe")), app]
     } else {
         vec![
             variavel("KOMA_CODEX_BIN"),

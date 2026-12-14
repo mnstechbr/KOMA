@@ -78,6 +78,11 @@ fn porta_da_frente(arquivo: &Path) -> (TcpListener, bool) {
 /// Migra e abre o banco (D-025).
 fn abrir_motor(p: &pastas::Pastas) -> Result<Arc<rotas::Motor>, String> {
     koma::banco::migrar(&p.dados)?;
+    match koma::banco::mudar_de_lugar(&p.dados) {
+        Ok(0) => {}
+        Ok(n) => eprintln!("[KOMA] Biblioteca trazida de outra pasta: {n} páginas no lugar novo."),
+        Err(e) => eprintln!("[KOMA] Os caminhos da biblioteca não foram ajustados: {e}"),
+    }
     rotas::Motor::abrir(p.dados.clone()).map(Arc::new)
 }
 

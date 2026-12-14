@@ -177,9 +177,30 @@ pub fn espaco(ponto: &Path) -> Option<Value> {
     )
 }
 
+/// `diskSpace(mount)`: no Windows, pelo `GetDiskFreeSpaceExW` da unidade.
+#[cfg(windows)]
+pub fn espaco(ponto: &Path) -> Option<Value> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetDiskFreeSpaceExW(
+            pasta: *const u16,
+            livre_para_mim: *mut u64,
+            total: *mut u64,
+            livre: *mut u64,
+        ) -> i32;
+    }
+    let largo: Vec<u16> = ponto.as_os_str().encode_wide().chain([0]).collect();
+    let (mut meu, mut total, mut livre) = (0u64, 0u64, 0u64);
+    // SAFETY: `largo` termina em zero e os três ponteiros apontam para u64 válidos.
+    if unsafe { GetDiskFreeSpaceExW(largo.as_ptr(), &mut meu, &mut total, &mut livre) } == 0 {
+        return None;
+    }
+    Some(json!({ "total": total, "free": meu, "used": total.saturating_sub(livre) }))
+}
+
 /// `diskSpace(mount)`.
-// shortcut: no Windows o espaço livre do dispositivo fica sem número (`null`); ler com GetDiskFreeSpaceExW quando o app for para lá.
-#[cfg(not(unix))]
+#[cfg(not(any(unix, windows)))]
 pub fn espaco(_ponto: &Path) -> Option<Value> {
     None
 }

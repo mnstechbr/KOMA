@@ -182,7 +182,7 @@ pub fn desempenho() -> impl IntoView {
             view! { <br />{partes.join(" · ")}{quente} }
         });
         let limite_cpu = num(&d, "/heatLimits/cpu").unwrap_or(95.0);
-        let limite_gpu = num(&d, "/heatLimits/gpu").unwrap_or(83.0);
+        let limite_gpu = num(&d, "/heatLimits/gpu").unwrap_or(93.0);
         view! {
             <p class="text-sm text-muted-foreground">
                 {tv("{cores} núcleos · {memory} GB de memória", &[

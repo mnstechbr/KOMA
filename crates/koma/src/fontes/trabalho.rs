@@ -211,7 +211,56 @@ fn marcar_fantasmas(c: &mut Connection) {
     }
 }
 
+/// Quando o processo começou (`GetProcessTimes`, em intervalos de 100 ns), ou vazio se ele não
+/// existe mais. Junto com o pid, distingue o KOMA vivo de um pid reaproveitado.
+#[cfg(windows)]
+fn processo_iniciado(pid: i64) -> String {
+    #[repr(C)]
+    #[derive(Default)]
+    struct Tempo {
+        baixo: u32,
+        alto: u32,
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn OpenProcess(acesso: u32, herdar: i32, pid: u32) -> isize;
+        fn GetProcessTimes(
+            processo: isize,
+            criado: *mut Tempo,
+            saiu: *mut Tempo,
+            nucleo: *mut Tempo,
+            usuario: *mut Tempo,
+        ) -> i32;
+        fn GetExitCodeProcess(processo: isize, codigo: *mut u32) -> i32;
+        fn CloseHandle(processo: isize) -> i32;
+    }
+    const CONSULTA_LIMITADA: u32 = 0x1000; // PROCESS_QUERY_LIMITED_INFORMATION
+    const AINDA_RODANDO: u32 = 259; // STILL_ACTIVE
+    let Ok(pid) = u32::try_from(pid) else {
+        return String::new();
+    };
+    // SAFETY: chamadas do kernel32 com ponteiros para estruturas locais válidas; a alça é fechada.
+    unsafe {
+        let h = OpenProcess(CONSULTA_LIMITADA, 0, pid);
+        if h == 0 {
+            return String::new();
+        }
+        let (mut criado, mut a, mut b, mut c) =
+            (Tempo::default(), Tempo::default(), Tempo::default(), Tempo::default());
+        let mut codigo = 0u32;
+        let vivo = GetExitCodeProcess(h, &mut codigo) != 0 && codigo == AINDA_RODANDO;
+        let ok = GetProcessTimes(h, &mut criado, &mut a, &mut b, &mut c) != 0;
+        CloseHandle(h);
+        if !vivo || !ok {
+            return String::new();
+        }
+        let Tempo { baixo, alto } = criado;
+        ((u64::from(alto) << 32) | u64::from(baixo)).to_string()
+    }
+}
+
 /// O `start` da linha `/proc/<pid>/stat` (campo 22), ou vazio.
+#[cfg(not(windows))]
 fn processo_iniciado(pid: i64) -> String {
     std::fs::read_to_string(format!("/proc/{pid}/stat"))
         .ok()

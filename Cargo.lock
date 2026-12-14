@@ -5170,6 +5170,7 @@ dependencies = [
  "tiny-skia",
  "ureq 3.5.2",
  "url",
+ "winreg",
 ]
 
 [[package]]
@@ -5198,6 +5199,10 @@ dependencies = [
  "url",
  "webkit2gtk",
 ]
+
+[[package]]
+name = "koma-empacotar"
+version = "0.1.0"
 
 [[package]]
 name = "koma-motor"

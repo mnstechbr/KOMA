@@ -436,10 +436,21 @@ fn gravar_capa(pasta: &Path, arquivo: &Path, bytes: &[u8]) -> std::io::Result<()
 }
 
 /// `getCover(id)`: JPEG de 320 px de largura em `<dados>/covers/<id>.jpg`, ou `None`.
+/// O nome do arquivo da capa. O Windows não aceita `:` em nome de arquivo, e os ids dos sites
+/// (`mangaread:obra`) têm um: lá ele vira `_`, como também fazem os extratores de arquivo ao trazer
+/// uma biblioteca do Linux.
+fn nome_da_capa(id: &str) -> String {
+    if cfg!(windows) {
+        id.replace(':', "_")
+    } else {
+        id.to_string()
+    }
+}
+
 pub fn capa(banco: &Mutex<Connection>, dados: &Path, id: &str) -> Resultado<Option<Vec<u8>>> {
     validar_id(id)?;
     let pasta = dados.join("covers");
-    let arquivo = pasta.join(format!("{id}.jpg"));
+    let arquivo = pasta.join(format!("{}.jpg", nome_da_capa(id)));
     if let Ok(b) = std::fs::read(&arquivo) {
         return Ok(Some(b));
     }

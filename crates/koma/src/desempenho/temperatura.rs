@@ -385,9 +385,12 @@ pub fn consultar_nvidia_smi() -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use std::cell::Cell;
+    #[cfg(unix)]
     use std::path::PathBuf;
 
+    #[cfg(unix)]
     fn pasta(nome: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!("koma-{nome}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&p);
@@ -395,6 +398,8 @@ mod tests {
         p
     }
 
+    // A árvore do /sys do Linux: os nomes dos aparelhos PCI têm `:`, que o Windows não aceita.
+    #[cfg(unix)]
     fn sysfs(nome: &str, nvidia: &str, amd: &str) -> PathBuf {
         let raiz = pasta(nome);
         let escrever = |arquivo: &str, valor: &str| {
@@ -430,6 +435,7 @@ mod tests {
         Temperaturas { cpu, gpu }
     }
 
+    #[cfg(unix)]
     #[test]
     fn nao_acorda_placa_suspensa() {
         let raiz = sysfs("suspensa", "suspended", "suspended");
@@ -446,6 +452,7 @@ mod tests {
         fs::remove_dir_all(raiz).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn le_a_placa_acordada_so_quando_o_perfil_usa() {
         let raiz = sysfs("acordada", "active", "active");

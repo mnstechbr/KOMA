@@ -130,6 +130,10 @@ CREATE TABLE catalog_cache (source_id TEXT PRIMARY KEY, metadata_json TEXT NOT N
 CREATE TABLE automation_lock (id INTEGER PRIMARY KEY CHECK(id=1), owner TEXT NOT NULL, pid INTEGER NOT NULL, process_started TEXT NOT NULL);
 CREATE INDEX idx_work_chapters_pending ON work_chapters(work_id, state, position);
 CREATE INDEX idx_work_pages_chapter ON work_pages(chapter_id, page_index);
+CREATE INDEX idx_work_pages_resumo ON work_pages(chapter_id, state, image_id, upgrade_pending, render_stale);
+CREATE INDEX idx_work_pages_imagem ON work_pages(image_id);
+CREATE INDEX idx_work_pages_redesenhar ON work_pages(id) WHERE render_stale=1;
+CREATE INDEX idx_section_images_sem_traducao ON section_images(id) WHERE translated_path IS NULL;
 CREATE TABLE work_source_versions (
       work_id INTEGER NOT NULL REFERENCES works(id), chapter_key TEXT NOT NULL,
       source_id TEXT NOT NULL, metadata_json TEXT NOT NULL, PRIMARY KEY(work_id, chapter_key, source_id)

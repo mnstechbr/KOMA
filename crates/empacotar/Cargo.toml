@@ -1,0 +1,11 @@
+[package]
+name = "koma-empacotar"
+description = "KOMA: monta o instalador (Windows) ou a pasta e o RPM (Linux)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[[bin]]
+name = "empacotar"
+path = "src/main.rs"

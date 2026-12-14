@@ -262,7 +262,10 @@ const LISTA: &str = "SELECT w.*, COALESCE(SUM(c.state<>'skipped'),0) AS total_ch
 const PROXIMO: &str = "SELECT id,number,title FROM work_chapters WHERE work_id=? AND read_done=0 AND state IN ('ready','partial')
       ORDER BY CASE WHEN position > COALESCE((SELECT MAX(position) FROM work_chapters WHERE work_id=? AND read_done=1),-1) THEN 0 ELSE 1 END, position, id LIMIT 1";
 
-const CAPA: &str = "SELECT i.id,c.section_id FROM work_chapters c JOIN section_images i ON i.section_id=c.section_id WHERE c.work_id=? ORDER BY c.position,i.order_index LIMIT 1";
+/// A primeira página da obra que está no computador; um capítulo guardado só no dispositivo externo
+/// ou na nuvem fica por último, porque a página dele não abre até o capítulo voltar.
+const CAPA: &str = "SELECT i.id,c.section_id FROM work_chapters c JOIN section_images i ON i.section_id=c.section_id
+      LEFT JOIN work_chapter_cloud k ON k.chapter_id=c.id WHERE c.work_id=? ORDER BY COALESCE(k.evicted,0),c.position,i.order_index LIMIT 1";
 
 /// `WorksRepository.list`: as obras do usuário, com contagens, próximo capítulo e capa.
 pub fn obras(c: &Connection, usuario: i64) -> Res<Vec<Value>> {
@@ -1142,6 +1145,21 @@ mod tests {
         )
         .unwrap();
         assert_eq!(obras(&c, 1).unwrap()[1]["translationWait"]["manual"], true);
+    }
+
+    #[test]
+    fn capa_prefere_capitulo_no_computador() {
+        let c = banco();
+        semear(&c);
+        c.execute_batch(&format!(
+            "INSERT INTO section_images(id,section_id,order_index,original_name,mime,size_bytes,original_path,created_at,updated_at)
+               VALUES (110,11,0,'d','',1,'/w','{AGORA}','{AGORA}');
+             INSERT INTO work_chapter_cloud(chapter_id,remote_path,signature,size_bytes,uploaded_at,evicted) VALUES (1,'r','s',1,'t',1);"
+        ))
+        .unwrap();
+        let lista = obras(&c, 1).unwrap();
+        let w = lista.iter().find(|w| w["id"] == 1).unwrap();
+        assert_eq!(w["coverUrl"], "/api/sections/11/images/110/original/view");
     }
 
     #[test]

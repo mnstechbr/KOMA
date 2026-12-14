@@ -111,6 +111,16 @@ const MIGRACOES: [(i64, &str, &str); VERSAO_ESQUEMA as usize] = [
     ),
 ];
 
+/// Índices só de desempenho, fora do registro de migrações (o esquema continua o 30). Sem eles,
+/// consultas que rodam a toda hora leem a `work_pages` inteira (com o OCR de cada página): numa
+/// biblioteca grande, centenas de MB por segundo. `resumo` cobre as contagens da lista de obras;
+/// `imagem`, a página de cada imagem no desenho; `redesenhar` e `sem_traducao`, a busca do
+/// que falta desenhar.
+const INDICES: &str = "CREATE INDEX IF NOT EXISTS idx_work_pages_resumo ON work_pages(chapter_id, state, image_id, upgrade_pending, render_stale);
+CREATE INDEX IF NOT EXISTS idx_work_pages_imagem ON work_pages(image_id);
+CREATE INDEX IF NOT EXISTS idx_work_pages_redesenhar ON work_pages(id) WHERE render_stale=1;
+CREATE INDEX IF NOT EXISTS idx_section_images_sem_traducao ON section_images(id) WHERE translated_path IS NULL;";
+
 /// `runSqliteMigrations` da versão anterior do KOMA: cria o banco se faltar e aplica, numa só transação com a
 /// escrita reservada, cada migração ainda não registrada.
 pub fn migrar(dados: &Path) -> Result<(), String> {
@@ -161,7 +171,98 @@ pub fn migrar(dados: &Path) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
     }
+    t.execute_batch(INDICES).map_err(|e| format!("índices: {e}"))?;
     t.commit().map_err(|e| e.to_string())
+}
+
+/// O caminho `antigo` de uma página (de outro computador, com `/` ou `\`) dentro da pasta
+/// `secoes` atual: tudo depois do último `sections`. `None` se não há `sections` ou se o resto
+/// tenta sair da pasta.
+fn na_pasta_atual(secoes: &Path, antigo: &str) -> Option<std::path::PathBuf> {
+    let partes: Vec<&str> = antigo.split(['/', '\\']).filter(|p| !p.is_empty()).collect();
+    let i = partes.iter().rposition(|p| *p == "sections")?;
+    let resto = &partes[i + 1..];
+    if resto.is_empty() || resto.iter().any(|p| *p == "." || *p == "..") {
+        return None;
+    }
+    Some(resto.iter().fold(secoes.to_path_buf(), |c, p| c.join(p)))
+}
+
+/// A biblioteca trazida de outro computador ou de outra pasta (o banco do Linux copiado para o
+/// Windows, por exemplo): os caminhos das páginas ainda apontam para a pasta antiga. Troca o começo
+/// de cada um pela pasta `sections` atual e marca como guardados fora os capítulos que estão no
+/// dispositivo externo ou na nuvem e cujas páginas não vieram junto: o leitor os traz de volta ao
+/// abrir. Devolve quantas páginas mudaram de caminho; numa biblioteca que não mudou, nenhuma.
+pub fn mudar_de_lugar(dados: &Path) -> Result<usize, String> {
+    let secoes = dados.join("sections");
+    let prefixo = format!("{}{}", secoes.to_string_lossy(), std::path::MAIN_SEPARATOR);
+    let mut c = abrir(dados)?;
+    let t = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|e| e.to_string())?;
+    let fora: Vec<(i64, i64, String, Option<String>)> = t
+        .prepare(
+            "SELECT id, section_id, original_path, translated_path FROM section_images
+             WHERE substr(original_path, 1, ?1) <> ?2
+                OR (translated_path IS NOT NULL AND translated_path <> '' AND substr(translated_path, 1, ?1) <> ?2)",
+        )
+        .and_then(|mut s| {
+            s.query_map(
+                rusqlite::params![prefixo.chars().count() as i64, prefixo],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )?
+            .collect()
+        })
+        .map_err(|e| e.to_string())?;
+    let mut mudadas = 0;
+    let mut secoes_mudadas = std::collections::BTreeSet::new();
+    {
+        let mut gravar = t
+            .prepare("UPDATE section_images SET original_path=?, translated_path=? WHERE id=?")
+            .map_err(|e| e.to_string())?;
+        for (id, secao, original, traduzida) in fora {
+            let Some(novo) = na_pasta_atual(&secoes, &original) else {
+                continue;
+            };
+            let traduzida = traduzida.filter(|t| !t.is_empty()).map(|t| {
+                na_pasta_atual(&secoes, &t).map_or(t, |p| p.to_string_lossy().into_owned())
+            });
+            gravar
+                .execute(rusqlite::params![
+                    novo.to_string_lossy(),
+                    traduzida,
+                    id
+                ])
+                .map_err(|e| e.to_string())?;
+            mudadas += 1;
+            secoes_mudadas.insert(secao);
+        }
+    }
+    if !secoes_mudadas.is_empty() {
+        let guardados: Vec<(i64, i64)> = t
+            .prepare(
+                "SELECT k.chapter_id, c.section_id FROM work_chapter_cloud k
+                 JOIN work_chapters c ON c.id=k.chapter_id
+                 WHERE k.evicted=0 AND c.section_id IS NOT NULL",
+            )
+            .and_then(|mut s| {
+                s.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                    .collect()
+            })
+            .map_err(|e| e.to_string())?;
+        let mut marcar = t
+            .prepare("UPDATE work_chapter_cloud SET evicted=1, restored_at=NULL WHERE chapter_id=?")
+            .map_err(|e| e.to_string())?;
+        for (capitulo, secao) in guardados {
+            let pasta = secoes.join(secao.to_string());
+            let vazia = std::fs::read_dir(&pasta).map_or(true, |mut l| l.next().is_none());
+            if secoes_mudadas.contains(&secao) && vazia {
+                marcar.execute([capitulo]).map_err(|e| e.to_string())?;
+            }
+        }
+    }
+    t.commit().map_err(|e| e.to_string())?;
+    Ok(mudadas)
 }
 
 /// Abre o banco já migrado; recusa banco ausente ou versão desconhecida.
@@ -315,6 +416,64 @@ pub(crate) mod teste {
         c.prepare("SELECT restored_at FROM work_chapter_cloud")
             .unwrap();
         drop(c);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn biblioteca_de_outro_computador_vem_para_a_pasta_atual() {
+        let dir =
+            std::env::temp_dir().join(format!("koma-mudar-{}-{}", std::process::id(), agora_ms()));
+        migrar(&dir).unwrap();
+        let c = Connection::open(dir.join("local.sqlite")).unwrap();
+        c.execute_batch(
+            "INSERT INTO users(id,name,email,password_hash,created_at,updated_at) VALUES (1,'a','a','b','t','t');
+             INSERT INTO sections(id,user_id,name,created_at,updated_at) VALUES (1,1,'a','t','t'),(2,1,'b','t','t');
+             INSERT INTO section_images(id,section_id,order_index,original_name,mime,size_bytes,original_path,translated_path,created_at,updated_at) VALUES
+               (1,1,0,'a','image/jpeg',1,'/home/x/.local/share/koma/library/sections/1/images/0001.jpg','/home/x/.local/share/koma/library/sections/1/translated/0001-a.jpg','t','t'),
+               (2,2,0,'b','image/jpeg',1,'/home/x/.local/share/koma/library/sections/2/images/0001.jpg',NULL,'t','t'),
+               (3,2,1,'c','image/jpeg',1,'/fora/../sections/../x.jpg',NULL,'t','t');
+             INSERT INTO works(id,user_id,source,source_id,title,metadata_json,created_at,updated_at) VALUES (1,1,'s','1','Obra','{}','t','t');
+             INSERT INTO work_chapters(id,work_id,chapter_key,source_id,title,language,position,page_count,section_id,created_at,updated_at) VALUES
+               (10,1,'a','a','1','pt-br',1,1,1,'t','t'),(20,1,'b','b','2','pt-br',2,1,2,'t','t');
+             INSERT INTO work_chapter_cloud(chapter_id,remote_path,signature,size_bytes,uploaded_at,evicted) VALUES (10,'r','s',1,'t',0),(20,'r','s',1,'t',0);",
+        )
+        .unwrap();
+        drop(c);
+        // A seção 2 veio junto; a 1 só está no dispositivo externo.
+        std::fs::create_dir_all(dir.join("sections/2/images")).unwrap();
+        assert_eq!(mudar_de_lugar(&dir).unwrap(), 2);
+        let c = abrir(&dir).unwrap();
+        let caminho = |id: i64| -> (String, Option<String>) {
+            c.query_row(
+                "SELECT original_path, translated_path FROM section_images WHERE id=?",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap()
+        };
+        let s = dir.join("sections");
+        let texto = |p: std::path::PathBuf| p.to_string_lossy().into_owned();
+        assert_eq!(
+            caminho(1),
+            (
+                texto(s.join("1").join("images").join("0001.jpg")),
+                Some(texto(s.join("1").join("translated").join("0001-a.jpg")))
+            )
+        );
+        assert_eq!(caminho(2).0, texto(s.join("2").join("images").join("0001.jpg")));
+        assert_eq!(caminho(3).0, "/fora/../sections/../x.jpg");
+        let guardado = |id: i64| -> i64 {
+            c.query_row(
+                "SELECT evicted FROM work_chapter_cloud WHERE chapter_id=?",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap()
+        };
+        assert_eq!((guardado(10), guardado(20)), (1, 0));
+        drop(c);
+        // De novo, nada muda.
+        assert_eq!(mudar_de_lugar(&dir).unwrap(), 0);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

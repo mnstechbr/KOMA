@@ -30,3 +30,7 @@ tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+
+# O Codex do app do ChatGPT no Windows (pacote da Microsoft Store): a pasta vem do registro.
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"

@@ -19,10 +19,12 @@ pub struct LimitesDeCalor {
     pub margem: f64,
 }
 
-/// CPU a partir de 95 °C ou placa a partir de 83 °C; volta ao normal 5 graus abaixo.
+/// CPU a partir de 95 °C ou placa a partir de 93 °C; volta ao normal 5 graus abaixo. Placas de
+/// notebook passam dos 90 °C em jogo, e a própria placa se segura perto disso: o KOMA só freia antes
+/// do limite dela.
 pub const LIMITES_DE_CALOR: LimitesDeCalor = LimitesDeCalor {
     cpu: 95.0,
-    gpu: 83.0,
+    gpu: 93.0,
     margem: 5.0,
 };
 const FATIA_QUENTE: f64 = 0.5;
@@ -417,7 +419,8 @@ mod tests {
         for c in &quente {
             let temps = Temperaturas {
                 cpu: opcional(&c[1]),
-                gpu: opcional(&c[2]),
+                // A tabela veio do KOMA anterior, que freava a placa a 83 °C.
+                gpu: opcional(&c[2]).map(|g| g + LIMITES_DE_CALOR.gpu - 83.0),
             };
             assert_eq!(
                 Value::Bool(proximo_quente(c[0].as_bool().unwrap(), &temps)),
@@ -450,10 +453,11 @@ mod tests {
     fn casos_do_koma_atual() {
         assert!(!proximo_quente(false, &t(94.0, 70.0)));
         assert!(proximo_quente(false, &t(95.0, 70.0)));
-        assert!(proximo_quente(false, &t(60.0, 83.0)));
+        assert!(proximo_quente(false, &t(60.0, 93.0)));
+        assert!(!proximo_quente(false, &t(60.0, 92.0)));
         assert!(proximo_quente(true, &t(91.0, 70.0)));
-        assert!(proximo_quente(true, &t(90.0, 79.0)));
-        assert!(!proximo_quente(true, &t(90.0, 78.0)));
+        assert!(proximo_quente(true, &t(90.0, 89.0)));
+        assert!(!proximo_quente(true, &t(90.0, 88.0)));
         assert!(!proximo_quente(false, &Temperaturas::default()));
         assert!(!proximo_quente(
             true,
