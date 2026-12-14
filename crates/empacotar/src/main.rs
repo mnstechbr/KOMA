@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 /// Acima do 1.0.6 da versão anterior do KOMA, para o instalador e o RPM poderem substituí-la.
-const VERSAO: &str = "2.1.0";
+const VERSAO: &str = "2.1.1";
 const LANCAMENTO: &str = "1";
 
 /// Os modelos vão dentro do programa; do lado de fora só os dicionários da leitura.
